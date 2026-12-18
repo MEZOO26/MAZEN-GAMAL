@@ -1,19 +1,182 @@
-(()=>{
-  const root=document.documentElement,body=document.body,langBtn=document.getElementById('language');let english=false;
-  function setLanguage(next){english=next;root.lang=english?'en':'ar';root.dir=english?'ltr':'rtl';body.dir=root.dir;document.querySelectorAll('[data-ar]').forEach(el=>{const value=english?el.dataset.en:el.dataset.ar;if(value!==undefined)el.textContent=value});if(langBtn)langBtn.textContent=english?'🌐 العربية':'🌐 English';}
-  langBtn?.addEventListener('click',()=>setLanguage(!english));
-  const menu=document.getElementById('mainNav'),toggle=document.getElementById('menuToggle');
-  function closeMenu(){menu?.classList.remove('open');toggle?.setAttribute('aria-expanded','false');}
-  toggle?.addEventListener('click',()=>{const open=!menu.classList.contains('open');menu.classList.toggle('open',open);toggle.setAttribute('aria-expanded',String(open));});
-  menu?.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
-  document.addEventListener('click',e=>{if(menu?.classList.contains('open')&&!menu.contains(e.target)&&!toggle?.contains(e.target))closeMenu();});
-  const progress=document.getElementById('scrollProgress'),topBtn=document.getElementById('backToTop');
-  function onScroll(){const max=document.documentElement.scrollHeight-innerHeight; if(progress)progress.style.width=(max>0?scrollY/max*100:0)+'%';topBtn?.classList.toggle('visible',scrollY>500);}
-  addEventListener('scroll',onScroll,{passive:true});onScroll();topBtn?.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
-  const observer=('IntersectionObserver' in window)?new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('in-view');observer.unobserve(entry.target)}}),{threshold:.12}):null;
-  document.querySelectorAll('.reveal').forEach(el=>observer?observer.observe(el):el.classList.add('in-view'));
-  const lb=document.getElementById('lightbox'),lbImg=document.getElementById('lightboxImage');
-  document.querySelectorAll('[data-cert]').forEach(card=>card.addEventListener('click',()=>{if(!lb||!lbImg)return;lbImg.src=card.dataset.cert;lb.classList.add('show');body.classList.add('modal-open');document.getElementById('closeLightbox')?.focus();}));
-  function closeLb(){lb?.classList.remove('show');body.classList.remove('modal-open');if(lbImg)lbImg.src='';}
-  document.getElementById('closeLightbox')?.addEventListener('click',closeLb);lb?.addEventListener('click',e=>{if(e.target===lb)closeLb()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLb();closeMenu()}});
-})();
+
+document.addEventListener("DOMContentLoaded", function () {
+
+  const languageButton = document.getElementById("language");
+  const menuToggle = document.getElementById("menuToggle");
+  const mainNav = document.getElementById("mainNav");
+  const backToTop = document.getElementById("backToTop");
+  const progress = document.getElementById("scrollProgress");
+
+  // LANGUAGE SYSTEM
+
+  let currentLanguage = localStorage.getItem("mazen-language") || "ar";
+
+  function setLanguage(language) {
+    currentLanguage = language;
+
+    document.documentElement.lang = language;
+    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+
+    document.querySelectorAll("[data-ar][data-en]").forEach(function (element) {
+      element.textContent =
+        language === "ar"
+          ? element.getAttribute("data-ar")
+          : element.getAttribute("data-en");
+    });
+
+    if (languageButton) {
+      languageButton.textContent =
+        language === "ar" ? "🌐 English" : "🌐 العربية";
+    }
+
+    if (menuToggle) {
+      menuToggle.setAttribute(
+        "aria-label",
+        language === "ar" ? "فتح القائمة" : "Open menu"
+      );
+    }
+
+    localStorage.setItem("mazen-language", language);
+  }
+
+  if (languageButton) {
+    languageButton.addEventListener("click", function () {
+      setLanguage(currentLanguage === "ar" ? "en" : "ar");
+    });
+  }
+
+  setLanguage(currentLanguage);
+
+  // MOBILE MENU
+
+  if (menuToggle && mainNav) {
+    menuToggle.addEventListener("click", function () {
+      mainNav.classList.toggle("active");
+
+      const opened = mainNav.classList.contains("active");
+
+      menuToggle.setAttribute("aria-expanded", String(opened));
+      menuToggle.textContent = opened ? "✕" : "☰";
+    });
+
+    mainNav.querySelectorAll("a").forEach(function (link) {
+      link.addEventListener("click", function () {
+        mainNav.classList.remove("active");
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.textContent = "☰";
+      });
+    });
+  }
+
+  // SCROLL EFFECTS
+
+  function updateScroll() {
+    const scrollTop =
+      document.documentElement.scrollTop || document.body.scrollTop;
+
+    const totalHeight =
+      document.documentElement.scrollHeight -
+      document.documentElement.clientHeight;
+
+    if (progress) {
+      progress.style.width =
+        (totalHeight > 0 ? (scrollTop / totalHeight) * 100 : 0) + "%";
+    }
+
+    if (backToTop) {
+      backToTop.classList.toggle("visible", scrollTop > 400);
+    }
+  }
+
+  window.addEventListener("scroll", updateScroll);
+  updateScroll();
+
+  // BACK TO TOP
+
+  if (backToTop) {
+    backToTop.addEventListener("click", function () {
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+    });
+  }
+
+  // REVEAL ANIMATIONS
+
+  const revealElements = document.querySelectorAll(".reveal");
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.12
+    });
+
+    revealElements.forEach(function (element) {
+      observer.observe(element);
+    });
+  } else {
+    revealElements.forEach(function (element) {
+      element.classList.add("visible");
+    });
+  }
+
+  // CERTIFICATES LIGHTBOX
+
+  const lightbox = document.getElementById("lightbox");
+  const lightboxImage = document.getElementById("lightboxImage");
+  const closeLightbox = document.getElementById("closeLightbox");
+
+  document.querySelectorAll(".cert-card").forEach(function (card) {
+    card.addEventListener("click", function () {
+      const imagePath = card.getAttribute("data-cert");
+
+      if (lightbox && lightboxImage && imagePath) {
+        lightboxImage.src = imagePath;
+        lightbox.classList.add("active");
+        document.body.style.overflow = "hidden";
+      }
+    });
+  });
+
+  function closeCertificate() {
+    if (lightbox) {
+      lightbox.classList.remove("active");
+      document.body.style.overflow = "";
+    }
+  }
+
+  if (closeLightbox) {
+    closeLightbox.addEventListener("click", closeCertificate);
+  }
+
+  if (lightbox) {
+    lightbox.addEventListener("click", function (event) {
+      if (event.target === lightbox) {
+        closeCertificate();
+      }
+    });
+  }
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+      closeCertificate();
+    }
+  });
+
+  // CURRENT YEAR
+
+  document.querySelectorAll("footer").forEach(function (footer) {
+    footer.innerHTML = footer.innerHTML.replace(
+      "© 2026",
+      "© " + new Date().getFullYear()
+    );
+  });
+
+});
