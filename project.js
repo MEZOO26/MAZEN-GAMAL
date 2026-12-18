@@ -1,1 +1,55 @@
-const data={bot:{title:'MAZEN BOT',subtitle:'WhatsApp Bot & Automation',icon:'🤖',description:'A WhatsApp automation project designed around commands, organized replies and helpful interactive tools.',features:['Command-based interaction with a MAZEN menu','Automated replies and utility commands','Node.js webhook-based integration concept','Designed to be extended with more bot features'],note:'This portfolio page describes the project. Live WhatsApp API operation depends on completing the required Meta setup and hosting.'},academy:{title:'MEZOO ACADEMY',subtitle:'Educational Platform',icon:'📚',description:'A web-based learning platform concept for organizing educational content and student journeys.',features:['Grade and class selection','Courses and lesson organization','Student enrollment and results sections','Admin-oriented course and lesson management'],note:'The project has been developed as a local web platform; public deployment status may vary.'},pos:{title:'MAZEN POS',subtitle:'Point Of Sale System',icon:'▣',description:'An Android cashier application concept for handling daily shop operations and inventory workflows.',features:['Product and stock management','Sales cart and invoice creation','Invoice deletion with stock restoration workflow','Employee accounts and sales tracking','Printing and invoice management'],note:'APK download is not attached to this portfolio yet. This page presents the project details only.'},swisy:{title:'EL SWAISSY',subtitle:'Web Project',icon:'🚘',description:'A dedicated informational web project with its own visual identity and content.',features:['Custom web presentation','Responsive layout approach','Project-specific content sections'],note:'The project card opens this internal details page instead of redirecting to an external repository.'}};const id=new URLSearchParams(location.search).get('id')||'bot';const p=data[id]||data.bot;document.title=p.title+' | MAZEN GAMAL';document.getElementById('projectTitle').textContent=p.title;document.getElementById('projectSubtitle').textContent=p.subtitle;document.getElementById('projectDescription').textContent=p.description;document.getElementById('projectIcon').textContent=p.icon;document.getElementById('projectNote').textContent=p.note;const ul=document.getElementById('projectFeatures');p.features.forEach(f=>{const li=document.createElement('li');li.textContent=f;ul.appendChild(li)});
+
+const projects = {
+  bot: {
+    title: "MAZEN BOT",
+    icon: "🤖",
+    description: "مشروع بوت واتساب باسم MAZEN BOT، يهدف إلى تقديم تجربة تفاعلية من خلال الأوامر والردود الآلية، مع إمكانية تطويره وربطه بخدمات WhatsApp Business API.",
+    features: [
+      ["🤖", "بوت واتساب", "نظام للتفاعل والرد على الرسائل."],
+      ["⚙️", "أوامر ذكية", "قائمة أوامر لتنفيذ المهام."],
+      ["🔗", "تكامل API", "تصميم قابل للربط بخدمات واتساب."]
+    ]
+  },
+  pos: {
+    title: "MAZEN POS",
+    icon: "🧾",
+    description: "تطبيق كاشير لإدارة المبيعات والمنتجات والفواتير والمخزون، مع نظام حسابات وصلاحيات للمدير والموظفين وسجل للعمليات.",
+    features: [
+      ["🛒", "إدارة المنتجات", "إضافة المنتجات وتنظيمها."],
+      ["🧾", "الفواتير", "إنشاء الفواتير وإدارة المبيعات."],
+      ["👥", "الموظفون", "حسابات وصلاحيات مختلفة."],
+      ["📦", "المخزون", "متابعة الكميات وحركة المنتجات."]
+    ]
+  }
+};
+
+const params = new URLSearchParams(window.location.search);
+const id = params.get("id");
+const project = projects[id];
+
+const title = document.getElementById("projectTitle");
+const description = document.getElementById("projectDescription");
+const icon = document.getElementById("projectIcon");
+const features = document.getElementById("projectFeatures");
+const visit = document.getElementById("visitProject");
+
+if (project) {
+  document.title = project.title + " | MAZEN GAMAL";
+  title.textContent = project.title;
+  description.textContent = project.description;
+  icon.textContent = project.icon;
+
+  features.innerHTML = project.features.map(item => `
+    <div class="project-feature">
+      <strong>${item[0]} ${item[1]}</strong>
+      <span>${item[2]}</span>
+    </div>
+  `).join("");
+} else {
+  title.textContent = "المشروع غير موجود";
+  description.textContent = "ارجع إلى الصفحة الرئيسية واختر مشروعًا من قائمة المشاريع.";
+  icon.textContent = "⚠️";
+  features.innerHTML = "";
+}
+
+document.getElementById("year").textContent = new Date().getFullYear();
