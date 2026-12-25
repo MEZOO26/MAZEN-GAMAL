@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
-Sitemap: https://mezoo26.github.io/sitemap.xml
+
+Sitemap: https://mezoo26.github.io/MAZEN-GAMAL/sitemap.xml
